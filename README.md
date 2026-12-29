@@ -10,7 +10,7 @@
 
 ## 🔗 링크
 
-* **데모 사이트:** https://hobby-pick.vercel.app *(본인의 Vercel 배포 URL로 수정)*
+* **데모 사이트:** https://hobby-pick-xi.vercel.app
 * **GitHub 저장소:** https://github.com/cnakyeong/hobby-pick
 
 ## 🎯 프로젝트 개요
