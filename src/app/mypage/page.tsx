@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, ArrowRight, Bookmark, Compass, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Bookmark, Compass, Eye, EyeOff, KeyRound, Sparkles, X } from 'lucide-react';
 import { HobbyCard } from '@/components/HobbyCard';
 import { HobbyDetailModal } from '@/components/HobbyDetailModal';
 import { getHobbies } from '@/data/hobbies';
@@ -22,6 +22,12 @@ export default function MyPage() {
   const [allHobbies, setAllHobbies] = useState<Hobby[]>([]);
   const [activeFilter, setActiveFilter] = useState<ListFilter>('전체');
   const [selectedHobby, setSelectedHobby] = useState<Hobby | null>(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState('');
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const supabase = useMemo(() => createClient(), []);
@@ -68,6 +74,46 @@ export default function MyPage() {
     }
   };
 
+  const handlePasswordChange = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPasswordError('');
+
+    const trimmedNewPassword = newPassword.trim();
+    const trimmedConfirmPassword = confirmPassword.trim();
+
+    if (trimmedNewPassword.length < 6) {
+      setPasswordError('비밀번호는 6자 이상이어야 합니다.');
+      return;
+    }
+    if (trimmedNewPassword !== trimmedConfirmPassword) {
+      setPasswordError('비밀번호가 일치하지 않습니다.');
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const { data, error } = await supabase.auth.updateUser({ password: trimmedNewPassword });
+      if (error) {
+        setPasswordError(error.message);
+        return;
+      }
+      if (!data.user) {
+        setPasswordError('비밀번호 변경 결과를 확인하지 못했습니다. 다시 시도해 주세요.');
+        return;
+      }
+
+      setNewPassword('');
+      setConfirmPassword('');
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+      toast({ description: '비밀번호가 변경되었습니다.' });
+    } catch (error) {
+      setPasswordError(error instanceof Error ? error.message : '비밀번호 변경 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
+
   if (authLoading || bookmarksLoading || !user) return <main className="grid min-h-[65vh] place-items-center text-sm text-[#758078]">마이페이지를 불러오고 있어요.</main>;
 
   return (
@@ -87,6 +133,39 @@ export default function MyPage() {
           {filteredHobbies.length ? <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{filteredHobbies.map((hobby) => <HobbyCard key={hobby.id} hobby={hobby} bookmarked bookmarkPending={pendingBookmarkIds.includes(hobby.id)} onOpen={() => setSelectedHobby(hobby)} onBookmark={() => { void toggleBookmark(hobby); }} />)}</div> : <div className="grid min-h-40 place-items-center rounded-[8px] border border-dashed border-[#d8e0d7] text-sm text-[#7a867e]">이 카테고리에 저장한 취미가 없습니다.</div>}
         </section>
       </>}
+      <section className="mt-16 border-t border-[#e5e9e4] pt-8">
+        <div className="mb-5">
+          <p className="mb-1 text-xs font-bold uppercase tracking-[.15em] text-[#66806a]">ACCOUNT SECURITY</p>
+          <h2 className="text-xl font-bold text-[#20382e]">비밀번호 변경</h2>
+          <p className="mt-1 text-sm text-[#748078]">새 비밀번호를 설정해 계정을 안전하게 관리하세요.</p>
+        </div>
+        <form onSubmit={handlePasswordChange} className="max-w-xl space-y-4">
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-[#405148]">새 비밀번호</span>
+            <span className="relative block">
+              <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a098]" />
+              <input type={showNewPassword ? 'text' : 'password'} autoComplete="new-password" required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="6자 이상 입력" className="h-[48px] w-full rounded-[6px] border border-[#dce3da] bg-white pl-11 pr-12 text-sm text-[#263a30] outline-none transition placeholder:text-[#a3aca5] focus:border-[#62806a] focus:ring-2 focus:ring-[#62806a]/15" />
+              <button type="button" aria-label={showNewPassword ? '새 비밀번호 숨기기' : '새 비밀번호 보기'} aria-pressed={showNewPassword} onClick={() => setShowNewPassword((visible) => !visible)} className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-[#78847c] hover:bg-[#edf1e8]">
+                {showNewPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </span>
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-sm font-semibold text-[#405148]">새 비밀번호 확인</span>
+            <span className="relative block">
+              <KeyRound size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a098]" />
+              <input type={showConfirmPassword ? 'text' : 'password'} autoComplete="new-password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="새 비밀번호를 다시 입력" className="h-[48px] w-full rounded-[6px] border border-[#dce3da] bg-white pl-11 pr-12 text-sm text-[#263a30] outline-none transition placeholder:text-[#a3aca5] focus:border-[#62806a] focus:ring-2 focus:ring-[#62806a]/15" />
+              <button type="button" aria-label={showConfirmPassword ? '확인 비밀번호 숨기기' : '확인 비밀번호 보기'} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((visible) => !visible)} className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full text-[#78847c] hover:bg-[#edf1e8]">
+                {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </span>
+          </label>
+          {passwordError && <p role="alert" className="rounded-[6px] bg-[#f8e9e4] px-4 py-3 text-sm leading-5 text-[#8a493d]">{passwordError}</p>}
+          <button type="submit" disabled={isUpdatingPassword} className="inline-flex h-11 items-center gap-2 rounded-full bg-[#183f36] px-5 text-sm font-semibold text-white transition hover:bg-[#285b4d] disabled:cursor-wait disabled:opacity-60">
+            {isUpdatingPassword ? '변경 중...' : '비밀번호 변경'}
+          </button>
+        </form>
+      </section>
       <footer className="mt-16 border-t border-[#e5e9e4] pt-6 text-center">
         <button onClick={() => setShowDeleteDialog(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-[#9a6258] transition hover:text-[#8a3f35]">
           회원탈퇴
