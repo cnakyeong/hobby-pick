@@ -10,8 +10,8 @@
 
 ## 🔗 링크
 
-* **데모 사이트:** <a href="https://hobby-pick-xi.vercel.app" target="_blank" rel="noopener noreferrer" title="hobby-pick 사이트로 새 창 이동하기">https://hobby-pick-xi.vercel.app</a>
-* **GitHub 저장소:** <a href="https://github.com/cnakyeong/hobby-pick" target="_blank" rel="noopener noreferrer" title="hobby-pick 깃허브 저장소로 새 창 이동하기">https://github.com/cnakyeong/hobby-pick</a>
+* **데모 사이트:** https://hobby-pick-xi.vercel.app
+* **GitHub 저장소:** https://github.com/cnakyeong/hobby-pick
 
 ## 🎯 프로젝트 개요
 
